@@ -682,20 +682,6 @@ trendPlots.forEach((plot, i) => {
     plot.append(point, caption);
   });
 });
-function describeTrends(col, pairs) {
-  const percent = value => '<strong>' + value.toFixed(1) + '%</strong>';
-  const [raw, adjusted, full] = pairs.map(pair => percent(pair[1]));
-  if (col === 3) {
-    return `The hand never dropped the hammer with the original targets (${raw}*), but 21 of 43 targets overlapped the hand. Moving the targets to avoid collisions raised the drop rate to ${adjusted}. AgentDexter reduced it to ${full}.`;
-  }
-  const scope = {2: "For the light bulb", 4: "For the screwdriver", 5: "Overall"}[col];
-  const result = `${scope}, moving the target to avoid collisions cut the drop rate from ${raw} to ${adjusted}. `;
-  if (col === 4) {
-    return result + `With AgentDexter, the drop rate rose to ${full}, while hold success improved from ${percent(pairs[1][0])} to ${percent(pairs[2][0])}.`;
-  }
-  return result + `AgentDexter brought it down to ${full} by choosing the nearby pose the hand was most likely to hold.`;
-}
-
 let cancelTrend;
 function showTrends(tab) {
   cancelTrend?.();
@@ -705,9 +691,8 @@ function showTrends(tab) {
   );
   trendButtons.forEach(b => b.setAttribute("aria-pressed", b === tab));
   const count = trendTable.rows[0].cells[col].textContent.match(/\((.+)\)/)[1];
-  one(".trend-summary").innerHTML = describeTrends(col, pairs);
   const note = one(".trend-note");
-  note.textContent = count + " trials per method" + (col === 3 ? ". " + one("#hold .footnote").textContent : ".");
+  note.textContent = count + " trials per method." + (col === 3 ? " * See Table IV." : "");
   const draws = trendPlots.map((plot, i) => {
     const points = all(".trend-point", plot);
     const from = points.map(p => parseFloat(p.dataset.value));
